@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#fcf9f6">
+    <title>試妝鏡｜即時虛擬試妝</title>
+    <link rel="icon" href="/favicon.svg">
+    <link rel="preload" href="/portrait.png" as="image">
+    <link rel="stylesheet" href="/src/style.css">
+    <script type="module" src="/src/main.ts"></script>
+  </head>
+  <body>
+    <svg xmlns="http://www.w3.org/2000/svg" class="symbols" aria-hidden="true">
+      <symbol id="camera" viewBox="0 0 24 24">
+        <rect x="2" y="5.5" width="13.6" height="13" rx="3"/><path d="m15.6 10 5.1-3a.8.8 0 0 1 1.3.7v8.6a.8.8 0 0 1-1.3.7l-5.1-3"/>
+      </symbol>
+      <symbol id="lock" viewBox="0 0 24 24">
+        <rect x="4.5" y="10" width="15" height="11" rx="2.2"/><path d="M7.7 10V7a4.3 4.3 0 0 1 8.6 0v3M12 14.5v2.2"/>
+      </symbol>
+      <symbol id="eye" viewBox="0 0 24 24">
+        <path d="M1.7 12Q12-4 22.3 12 12 28 1.7 12Z"/><circle cx="12" cy="12" r="3.4"/>
+      </symbol>
+      <symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+      <symbol id="picture" viewBox="0 0 24 24">
+        <rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="9" cy="9" r="1.6"/><path d="m4 18 5-5 3 3 5-6 4 4"/>
+      </symbol>
+    </svg>
+    <header>
+      <div class="bar wrap">
+        <h1><img src="/favicon.svg" alt="">試妝鏡</h1>
+        <button id="privacy" aria-haspopup="dialog">
+          <svg aria-hidden="true"><use href="#lock"/></svg>影像只在本機處理
+          <svg class="info" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-9v.4"/></svg>
+        </button>
+      </div>
+    </header>
+    <main class="wrap">
+      <section class="mirror" aria-label="試妝預覽">
+        <canvas id="preview" width="1254" height="1254" aria-label="試妝畫面"></canvas>
+        <div class="top-controls">
+          <div class="status">
+            <svg aria-hidden="true"><use href="#picture"/></svg><span role="status">示範人像</span>
+            <button id="eyewear" aria-label="眼鏡模式" aria-pressed="false" hidden title="保護鏡框附近的原畫面，減淡眼妝並下移腮紅">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="6" cy="14" r="4.5"/><circle cx="18" cy="14" r="4.5"/>
+                <path d="M10.4 13Q12 11.5 13.6 13M1.6 13 4 5m18.4 8L20 5"/>
+              </svg><span>眼鏡模式</span>
+            </button>
+            <button id="switch-portrait" aria-label="切換示範人像" title="切換示範人像">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h17l-4-4m5 12H4l4 4"/></svg>換人像
+            </button>
+          </div>
+          <button id="camera-toggle"><svg aria-hidden="true"><use href="#camera"/></svg><span>開啟鏡頭</span></button>
+        </div>
+        <span id="quality" hidden title="鏡頭畫面解析度與每秒完成試妝的影格數"></span>
+        <div class="bottom-controls">
+          <p id="notice" role="status" hidden></p>
+          <button id="fit" hidden title="顯示完整畫面" aria-label="顯示完整畫面">
+            <svg aria-hidden="true" viewBox="0 0 24 24">
+              <path d="M9 3v6H3m12-6v6h6M9 21v-6H3m12 6v-6h6"/>
+              <path d="M3 9V3h6m6 0h6v6M3 15v6h6m6 0h6v-6"/>
+            </svg>
+          </button>
+          <button id="compare" disabled aria-pressed="false">
+            <svg aria-hidden="true"><use href="#eye"/></svg><span>按住看原畫面</span>
+          </button>
+        </div>
+        <noscript>請啟用 JavaScript 後重新開啟試妝鏡。</noscript>
+      </section>
+
+      <section class="palette" aria-label="彩妝設定">
+        <div role="tablist" aria-label="試妝方式">
+          <button role="tab" id="looks-tab" aria-controls="looks" aria-selected="true">
+            <svg viewBox="0 0 28 28" aria-hidden="true">
+              <path d="M11 4c1.5 8 2.4 9 10 10.5-7.6 1.5-8.5 2.5-10 10.5C9.5 17 8.6 16 1 14.5 8.6 13 9.5 12 11 4Z"/>
+              <path d="M21 2v8m-4-4h8m-2 13v6m-3-3h6"/>
+            </svg>整套妝容
+          </button>
+          <button role="tab" id="products-tab" aria-controls="products" aria-selected="false" tabindex="-1">
+            <svg viewBox="0 0 28 28" aria-hidden="true">
+              <path d="M4 16h10v9H4zm1.5 0V9h7v7m-6-7V4q0-3 5 1v4M18 12h6v13h-6zM21 12V8m-4-3c0-4 8-4 8 0l-1.7 3h-4.6L17 5Z"/>
+            </svg>單品彩妝
+          </button>
+          <button role="tab" id="hair-tab" aria-controls="hair" aria-selected="false" tabindex="-1">
+            <svg viewBox="0 0 28 28" aria-hidden="true"><path d="M3 24c3-5-1-11 2-17 4-7 15-7 18 1 2 5-1 11 2 16l-6-2M3 24l6-2M7 14c4-1 8-4 9-8 0 3 2 6 5 7M8 14c0 10 12 10 12 0"/></svg>髮型
+          </button>
+          <button role="tab" id="applied-tab" aria-controls="current" aria-selected="false" tabindex="-1">
+            <svg viewBox="0 0 28 28" aria-hidden="true">
+              <path d="m14 3 12 6-12 6L2 9zM2 14l12 6 12-6M2 19l12 6 12-6"/>
+            </svg>已套用<span id="count">0</span>
+          </button>
+        </div>
+        <div role="tabpanel" id="looks" aria-labelledby="looks-tab">
+          <div class="quick">
+            <div class="quick-buttons">
+              <button id="recommend">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 18 11-11 3 3L6 21zM10 11l3 3M5 3v6M2 6h6m11-5v5m-2.5-2.5h5M19 14v6m-3-3h6"/></svg>
+                <span>幫我配妝</span>
+              </button>
+              <button id="dress-up" aria-pressed="false" title="日系甜妝搭配空氣瀏海長髮">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4c0 6-2 8-7 9 5 1 7 3 7 8 1-5 3-7 8-8-5-1-7-3-8-9ZM18 2v7M14.5 5.5h7M19 16v5M16.5 18.5h5"/></svg>一鍵女裝
+              </button>
+              <button id="featured" aria-pressed="false">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21 3.3 12.4C-2 6.4 6.2-.5 12 6.3 17.8-.5 26 6.4 20.7 12.4Z"/></svg>柔霧甜妹
+              </button>
+            </div>
+            <p id="suggestion" role="status"></p>
+          </div>
+          <div id="occasions" role="group" aria-label="依場合一鍵套妝"></div>
+          <div id="collections" role="group" aria-label="妝容風格"></div>
+          <div id="presets"></div>
+          <div class="master">
+            <div class="strength">
+              <label for="overall">整體濃淡</label>
+              <output for="overall"></output>
+            </div>
+            <input type="range" id="overall" min="0" max="100" value="100">
+          </div>
+        </div>
+        <div role="tabpanel" id="products" aria-labelledby="products-tab" hidden>
+          <div id="categories"></div>
+          <div id="colors">
+            <div class="product-title">
+              <h2 id="shade-name"></h2>
+              <button id="remove-one">卸除此項</button>
+            </div>
+            <div id="variants" role="group" aria-label="彩妝款式" hidden></div>
+            <div id="swatches" role="group" aria-labelledby="shade-name"></div>
+            <div class="strength">
+              <label for="strength">濃淡</label>
+              <output for="strength"></output>
+            </div>
+            <input type="range" id="strength" min="0" max="100" step="1">
+          </div>
+        </div>
+        <div role="tabpanel" id="hair" aria-labelledby="hair-tab" hidden>
+          <div class="product-title">
+            <h2>試戴髮型</h2>
+            <button id="remove-hair" disabled>恢復原髮</button>
+          </div>
+          <div id="hair-options" role="group" aria-label="髮型款式">
+            <button data-hair="fringe" aria-pressed="false">
+              <span><img src="/hair-air.png" alt=""></span>只加瀏海
+            </button>
+            <button data-hair="air" aria-pressed="false">
+              <span><img id="hair-air" src="/hair-air.png" alt=""></span>空氣直髮
+            </button>
+            <button data-hair="long" aria-pressed="false">
+              <span><img id="hair-long" src="/hair-long.png" alt=""></span>八字長捲
+            </button>
+          </div>
+          <p id="hair-hint" role="status">選一款髮型，正面看向鏡頭試戴。</p>
+          <fieldset id="hair-fit" disabled>
+            <legend>調整位置</legend>
+            <div class="strength"><label for="hair-y">上下位置</label><output for="hair-y"></output></div>
+            <input id="hair-y" type="range" min="-20" max="20" value="0">
+            <div class="strength"><label for="hair-width">左右寬度</label><output for="hair-width"></output></div>
+            <input id="hair-width" type="range" min="80" max="125" value="100">
+            <div class="strength"><label for="hair-length">髮長</label><output for="hair-length"></output></div>
+            <input id="hair-length" type="range" min="65" max="120" value="100">
+            <button id="reset-hair">重設位置</button>
+          </fieldset>
+        </div>
+        <div role="tabpanel" id="current" aria-labelledby="applied-tab" hidden>
+          <div id="empty">
+            <h2>尚未套用彩妝</h2>
+            <button id="pick">挑選妝容</button>
+          </div>
+          <ul id="applied"></ul>
+        </div>
+        <div class="actions">
+          <button id="clear" disabled>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 4.5V10h5.6M3.8 10a8.5 8.5 0 1 1 1.3 7"/></svg>全部卸妝
+          </button>
+          <button id="next"><span>自由配色</span>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg>
+          </button>
+        </div>
+      </section>
+    </main>
+
+    <dialog id="permission" aria-labelledby="dialog-title">
+      <h2 id="dialog-title">影像與隱私</h2>
+      <p>示範人像由 AI 產生。使用自己的鏡頭時，試妝鏡只要求視訊權限，不開啟麥克風，也不錄影或上傳影像。</p>
+      <p>臉部定位由 MediaPipe 在本機執行。依 <a href="https://developers.google.com/edge/mediapipe/solutions/privacy" target="_blank" rel="noopener noreferrer">Google 隱私說明</a>，此工具預設會傳送效能與使用統計。本機版已設定連線限制，阻擋這些對外請求。</p>
+      <p>上底妝或頰彩時，會在本機依原始畫面的色差與明暗調整上色，減少反光處的妝感。只有按「幫我配妝」或「換一套」才會依額頭與雙頰配色選妝。取樣結果不保存。</p>
+      <p>按下「關閉鏡頭」會停止攝影機並回到示範人像。</p>
+      <label id="video-settings" hidden>
+        鏡頭畫質
+        <select id="resolution">
+          <option value="2160">裝置最高畫質</option>
+          <option value="1080">1080p · 高畫質</option>
+          <option value="720">720p · 流暢優先</option>
+        </select>
+      </label>
+      <form method="dialog">
+        <button value="cancel" autofocus>取消</button>
+        <button id="accept" value="start">同意並開啟鏡頭</button>
+      </form>
+    </dialog>
+  </body>
+</html>
