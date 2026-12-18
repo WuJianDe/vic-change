@@ -34,17 +34,23 @@ You only need to do this once. The project has been verified on Windows 11 with 
    npm.cmd ci
    ```
 
-3. Download the face landmark model (about 3.7 MB) to `D:\Local-LLM\MediaPipe\`:
+3. Download the face landmark model (about 3.7 MB) into the project's `models` folder:
 
    ```powershell
-   New-Item -ItemType Directory -Force D:\Local-LLM\MediaPipe
+   New-Item -ItemType Directory -Force models
    ```
 
    ```powershell
-   Invoke-WebRequest https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task -OutFile D:\Local-LLM\MediaPipe\face_landmarker.task
+   Invoke-WebRequest https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task -OutFile models\face_landmarker.task
    ```
 
-   To keep it somewhere else, change the path on line 5 of `vite.config.mjs`. Vite checks the file's SHA-256 and stops the build if it does not match.
+   To keep the model somewhere else (for example, shared by several projects), copy `.env.example` to `.env.local` and set `FACE_MODEL_PATH` to the model's full path:
+
+   ```powershell
+   Copy-Item .env.example .env.local
+   ```
+
+   You can also set a system environment variable `FACE_MODEL_PATH`, which takes priority over `.env.local`. Forward slashes are recommended, for example `D:/models/face_landmarker.task`. Vite checks the file's SHA-256 and stops the build, showing the path, if the file is missing or does not match.
 
 ## Getting started
 
@@ -120,7 +126,7 @@ Only Match my makeup and Try another sample the forehead and cheek tones of the 
 
 After changing code, run `npm.cmd run build` to update `dist`, or `npm.cmd run dev` for the dev server. `start.cmd` only builds automatically when `dist` is missing, so rebuild yourself after editing code.
 
-The model is [Google Face Landmarker float16, version 1](https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task), by default at `D:\Local-LLM\MediaPipe\face_landmarker.task`; the path is set in `vite.config.mjs`. Vite verifies its SHA-256, serves only that file during development and bundles it into `dist` at build time. The WebAssembly runtime comes from the npm package.
+The model is [Google Face Landmarker float16, version 1](https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task), read from `models/face_landmarker.task` by default; set `FACE_MODEL_PATH` to use another location. `models/` and `.env.local` are not committed. Vite verifies its SHA-256, serves only that file during development and bundles it into `dist` at build time. The WebAssembly runtime comes from the npm package.
 
 | PowerShell command | Purpose |
 |---|---|

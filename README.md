@@ -32,17 +32,23 @@
    npm.cmd ci
    ```
 
-3. 下載臉部定位模型（約 3.7 MB）到 `D:\Local-LLM\MediaPipe\`：
+3. 下載臉部定位模型（約 3.7 MB）到專案的 `models` 資料夾：
 
    ```powershell
-   New-Item -ItemType Directory -Force D:\Local-LLM\MediaPipe
+   New-Item -ItemType Directory -Force models
    ```
 
    ```powershell
-   Invoke-WebRequest https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task -OutFile D:\Local-LLM\MediaPipe\face_landmarker.task
+   Invoke-WebRequest https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task -OutFile models\face_landmarker.task
    ```
 
-   想放在其他位置，請修改 `vite.config.mjs` 第 5 行的路徑。Vite 會檢查檔案的 SHA-256，不符時會停止建置。
+   模型想放在其他位置（例如多個專案共用），把 `.env.example` 複製成 `.env.local`，再把 `FACE_MODEL_PATH` 改成模型的完整路徑：
+
+   ```powershell
+   Copy-Item .env.example .env.local
+   ```
+
+   也可以直接設定系統環境變數 `FACE_MODEL_PATH`，它的優先順序高於 `.env.local`。路徑建議用正斜線，例如 `D:/models/face_landmarker.task`。Vite 會檢查檔案的 SHA-256，找不到或不符時會停止建置並顯示路徑。
 
 ## 開始使用
 
@@ -118,7 +124,7 @@
 
 修改程式後先執行 `npm.cmd run build` 更新 `dist`，或用 `npm.cmd run dev` 開啟開發環境。`start.cmd` 只在沒有 `dist` 時自動建置，改過程式碼要自己重新建置。
 
-模型使用 [Google Face Landmarker float16 第 1 版](https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task)，預設放在 `D:\Local-LLM\MediaPipe\face_landmarker.task`，路徑寫在 `vite.config.mjs`。Vite 會驗證 SHA-256，開發時只提供該檔案，建置時打包至 `dist`。WebAssembly 執行檔由 npm 套件供應。
+模型使用 [Google Face Landmarker float16 第 1 版](https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task)，預設讀取 `models/face_landmarker.task`，可用 `FACE_MODEL_PATH` 改成其他位置。`models/` 與 `.env.local` 不納入版本控制。Vite 會驗證 SHA-256，開發時只提供該檔案，建置時打包至 `dist`。WebAssembly 執行檔由 npm 套件供應。
 
 | PowerShell 指令 | 用途 |
 |---|---|
